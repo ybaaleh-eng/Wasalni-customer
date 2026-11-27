@@ -14,6 +14,7 @@ workflows:
         script: |
           mkdir -p www
           cp index.html www/
+
           if [ -d icons ]; then cp -R icons www/; fi
           if [ -f manifest.json ]; then cp manifest.json www/; fi
           if [ -f service-worker.js ]; then cp service-worker.js www/; fi
@@ -32,6 +33,15 @@ workflows:
 
           npx cap add android
           npx cap sync android
+
+          cat >> android/build.gradle <<'EOF'
+          allprojects {
+              configurations.configureEach {
+                  exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+                  exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+              }
+          }
+          EOF
 
       - name: Build APK
         script: |
