@@ -2,20 +2,23 @@
 workflows:
   wasalni-android:
     name: Wasalni Customer APK
+    instance_type: mac_mini_m2
     max_build_duration: 60
-instance_type: mac_mini_m2
+
     environment:
       node: 20
       java: 21
 
     scripts:
-      - name: Prepare Wasalni
+      - name: Prepare project
         script: |
           mkdir -p www
-          cp index.html www/index.html
+          cp index.html www/
+          if [ -d icons ]; then cp -R icons www/; fi
+          if [ -f manifest.json ]; then cp manifest.json www/; fi
+          if [ -f service-worker.js ]; then cp service-worker.js www/; fi
 
           npm init -y
-
           npm install @capacitor/core @capacitor/android
           npm install --save-dev @capacitor/cli
 
@@ -30,7 +33,7 @@ instance_type: mac_mini_m2
           npx cap add android
           npx cap sync android
 
-      - name: Build Android APK
+      - name: Build APK
         script: |
           cd android
           chmod +x gradlew
