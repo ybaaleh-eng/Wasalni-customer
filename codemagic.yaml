@@ -1,0 +1,41 @@
+
+workflows:
+  wasalni-android:
+    name: Wasalni Customer APK
+    max_build_duration: 60
+    instance_type: linux_x2
+
+    environment:
+      node: 20
+      java: 21
+
+    scripts:
+      - name: Prepare Wasalni
+        script: |
+          mkdir -p www
+          cp index.html www/index.html
+
+          npm init -y
+
+          npm install @capacitor/core @capacitor/android
+          npm install --save-dev @capacitor/cli
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.wasalni.customer",
+            "appName": "وصلني",
+            "webDir": "www"
+          }
+          EOF
+
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Android APK
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+    artifacts:
+      - android/app/build/outputs/apk/debug/app-debug.apk
