@@ -5,7 +5,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="وصلني">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <title>وصلني</title>
+
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
 
 <style>
 *{box-sizing:border-box}
@@ -23,6 +31,24 @@ header{
 }
 header h1{margin:0 0 7px;font-size:27px}
 header p{margin:0;font-size:15px}
+.install-area{
+  max-width:420px;
+  margin:15px auto 0;
+  padding:12px;
+  border-radius:12px;
+  background:#ffffff18;
+}
+.install-button{
+  width:100%;
+  padding:12px;
+  background:#f5d96b;
+  color:#17483e;
+}
+.install-message{
+  font-size:12px;
+  margin-top:7px;
+  color:white;
+}
 main{max-width:850px;margin:auto;padding:14px}
 .section{
   background:white;
@@ -131,6 +157,15 @@ footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
 <header>
   <h1>🚀 وصلني</h1>
   <p>كل طلباتك لحد باب بيتك</p>
+
+  <div class="install-area" id="installArea">
+    <button class="install-button" id="installButton" type="button">
+      📲 تثبيت تطبيق وصلني
+    </button>
+    <div class="install-message" id="installMessage">
+      ثبّت التطبيق على هاتفك للوصول إليه بسهولة
+    </div>
+  </div>
 </header>
 
 <main>
@@ -169,7 +204,8 @@ footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
       <h2>📝 بيانات التوصيل</h2>
 
       <label for="customerName">الاسم الكامل *</label>
-      <input id="customerName" type="text" placeholder="اكتب اسمك الكامل" autocomplete="name">
+      <input id="customerName" type="text"
+        placeholder="اكتب اسمك الكامل" autocomplete="name">
 
       <label for="customerPhone">رقم الهاتف السوري *</label>
       <input id="customerPhone" type="tel" inputmode="numeric"
@@ -190,16 +226,21 @@ footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
         autocomplete="street-address">
 
       <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
-      <textarea id="orderNotes" placeholder="أي تفاصيل تساعدنا في توصيل طلبك"></textarea>
+      <textarea id="orderNotes"
+        placeholder="أي تفاصيل تساعدنا في توصيل طلبك"></textarea>
 
       <div class="payment">
         💵 طريقة الدفع: نقداً عند الاستلام
       </div>
 
-      <button class="primary" id="submitOrder" style="width:100%"
-        type="button">تأكيد وإرسال الطلب</button>
+      <button class="primary" id="submitOrder"
+        style="width:100%" type="button">
+        تأكيد وإرسال الطلب
+      </button>
 
-      <p class="muted">يرجى التأكد من صحة رقم الهاتف والعنوان قبل إرسال الطلب.</p>
+      <p class="muted">
+        يرجى التأكد من صحة رقم الهاتف والعنوان قبل إرسال الطلب.
+      </p>
     </div>
   </section>
 
@@ -246,7 +287,9 @@ function escapeHTML(value){
 
 function firstValue(data, names, fallback=""){
   for(const name of names){
-    if(data[name] !== undefined && data[name] !== null && data[name] !== ""){
+    if(data[name] !== undefined &&
+       data[name] !== null &&
+       data[name] !== ""){
       return data[name];
     }
   }
@@ -277,7 +320,8 @@ async function startApp(){
 }
 
 async function loadShops(){
-  $("shopsList").innerHTML = '<div class="empty">جاري تحميل المحلات...</div>';
+  $("shopsList").innerHTML =
+    '<div class="empty">جاري تحميل المحلات...</div>';
 
   try{
     const snapshot = await db.collection("shops").get();
@@ -313,11 +357,13 @@ function renderShops(){
     const matchesSearch = !search ||
       shop.name.toLowerCase().includes(search) ||
       shop.category.toLowerCase().includes(search);
+
     return matchesArea && matchesSearch;
   });
 
   if(!filtered.length){
-    $("shopsList").innerHTML = '<div class="empty">ما في محلات مطابقة للبحث حالياً.</div>';
+    $("shopsList").innerHTML =
+      '<div class="empty">ما في محلات مطابقة للبحث حالياً.</div>';
     return;
   }
 
@@ -325,9 +371,14 @@ function renderShops(){
     <div class="shop-card">
       <div>
         <h3>🏪 ${escapeHTML(shop.name)}</h3>
-        <div class="muted">${escapeHTML(shop.area)} · ${escapeHTML(shop.category)}</div>
+        <div class="muted">
+          ${escapeHTML(shop.area)} · ${escapeHTML(shop.category)}
+        </div>
       </div>
-      <button class="primary" data-open-shop="${escapeHTML(shop.id)}">عرض المنتجات</button>
+      <button class="primary"
+        data-open-shop="${escapeHTML(shop.id)}">
+        عرض المنتجات
+      </button>
     </div>
   `).join("");
 }
@@ -339,9 +390,13 @@ async function openShop(shopId){
   selectedShop = shop;
   $("selectedShopTitle").textContent = "🏪 " + shop.name;
   $("productsSection").classList.remove("hidden");
-  $("productsList").innerHTML = '<div class="empty">جاري تحميل المنتجات...</div>';
+  $("productsList").innerHTML =
+    '<div class="empty">جاري تحميل المنتجات...</div>';
 
-  $("productsSection").scrollIntoView({behavior:"smooth",block:"start"});
+  $("productsSection").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 
   try{
     const snapshot = await db.collection("shops")
@@ -377,7 +432,8 @@ async function openShop(shopId){
 
 function renderProducts(){
   if(!products.length){
-    $("productsList").innerHTML = '<div class="empty">لا توجد منتجات في هذا المحل حالياً.</div>';
+    $("productsList").innerHTML =
+      '<div class="empty">لا توجد منتجات في هذا المحل حالياً.</div>';
     return;
   }
 
@@ -386,12 +442,18 @@ function renderProducts(){
       ${products.map((product,index) => `
         <div class="product-card">
           ${product.image
-            ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'">`
+            ? `<img src="${escapeHTML(product.image)}"
+                alt="${escapeHTML(product.name)}"
+                onerror="this.style.display='none'">`
             : `<div style="height:115px;display:grid;place-items:center;background:#f0f3f2;border-radius:9px;font-size:35px">🛍️</div>`
           }
           <h3>${escapeHTML(product.name)}</h3>
-          <div class="product-price">${formatPrice(product.price)} درهم</div>
-          <button class="primary" data-add-product="${index}">أضف للسلة +</button>
+          <div class="product-price">
+            ${formatPrice(product.price)} درهم
+          </div>
+          <button class="primary" data-add-product="${index}">
+            أضف للسلة +
+          </button>
         </div>
       `).join("")}
     </div>
@@ -443,23 +505,31 @@ function renderCart(){
   const container = $("cartItems");
 
   if(!cart.length){
-    container.innerHTML = '<div class="empty">السلة فارغة حالياً</div>';
+    container.innerHTML =
+      '<div class="empty">السلة فارغة حالياً</div>';
   }else{
     container.innerHTML = cart.map((item,index) => `
       <div class="cart-item">
         <div class="cart-name">${escapeHTML(item.name)}</div>
-        <div class="muted">${escapeHTML(item.shopName)} · ${formatPrice(item.price)} درهم</div>
+        <div class="muted">
+          ${escapeHTML(item.shopName)} · ${formatPrice(item.price)} درهم
+        </div>
         <div class="cart-controls">
-          <button class="secondary" data-qty-index="${index}" data-qty-change="-1">−</button>
+          <button class="secondary"
+            data-qty-index="${index}" data-qty-change="-1">−</button>
           <strong>${item.qty}</strong>
-          <button class="secondary" data-qty-index="${index}" data-qty-change="1">+</button>
+          <button class="secondary"
+            data-qty-index="${index}" data-qty-change="1">+</button>
           <button class="danger" data-remove-index="${index}">حذف</button>
         </div>
       </div>
     `).join("");
   }
 
-  const total = cart.reduce((sum,item) => sum + item.price * item.qty,0);
+  const total = cart.reduce(
+    (sum,item) => sum + item.price * item.qty,0
+  );
+
   $("cartTotal").textContent = formatPrice(total);
 }
 
@@ -478,7 +548,10 @@ $("cartItems").addEventListener("click",event => {
   const removeButton = event.target.closest("[data-remove-index]");
 
   if(qtyButton){
-    changeQty(Number(qtyButton.dataset.qtyIndex),Number(qtyButton.dataset.qtyChange));
+    changeQty(
+      Number(qtyButton.dataset.qtyIndex),
+      Number(qtyButton.dataset.qtyChange)
+    );
   }
 
   if(removeButton){
@@ -493,7 +566,10 @@ $("shopSearch").addEventListener("input",renderShops);
 
 $("backToShops").addEventListener("click",() => {
   $("productsSection").classList.add("hidden");
-  $("shopsList").scrollIntoView({behavior:"smooth",block:"start"});
+  $("shopsList").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 });
 
 async function submitOrder(){
@@ -594,6 +670,72 @@ $("submitOrder").addEventListener("click",submitOrder);
 
 renderCart();
 startApp();
+
+/* تسجيل التطبيق كتطبيق ويب قابل للتثبيت */
+let deferredInstallPrompt = null;
+
+const installButton = $("installButton");
+const installMessage = $("installMessage");
+
+function isAppInstalled(){
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+}
+
+if(isAppInstalled()){
+  installButton.classList.add("hidden");
+  installMessage.textContent = "تطبيق وصلني مثبت على هاتفك ❤️";
+}
+
+window.addEventListener("beforeinstallprompt",event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.classList.remove("hidden");
+  installMessage.textContent = "التطبيق جاهز للتثبيت على هاتفك";
+});
+
+installButton.addEventListener("click",async () => {
+  if(isAppInstalled()){
+    installMessage.textContent = "تطبيق وصلني مثبت بالفعل ❤️";
+    return;
+  }
+
+  if(!deferredInstallPrompt){
+    installMessage.textContent =
+      "افتح قائمة Chrome ⋮ وابحث عن خيار تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.";
+    return;
+  }
+
+  deferredInstallPrompt.prompt();
+
+  const choice = await deferredInstallPrompt.userChoice;
+
+  if(choice.outcome === "accepted"){
+    installMessage.textContent = "تم اختيار تثبيت وصلني ❤️";
+  }else{
+    installMessage.textContent = "يمكنك تثبيت التطبيق في أي وقت.";
+  }
+
+  deferredInstallPrompt = null;
+});
+
+window.addEventListener("appinstalled",() => {
+  installButton.classList.add("hidden");
+  installMessage.textContent = "أهلاً بك في تطبيق وصلني ❤️";
+});
+
+/* تشغيل Service Worker */
+if("serviceWorker" in navigator && location.protocol === "https:"){
+  window.addEventListener("load",() => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(registration => {
+        console.log("Wasalni service worker:",registration.scope);
+      })
+      .catch(error => {
+        console.error("Service worker error:",error);
+      });
+  });
+}
 </script>
 
 </body>
