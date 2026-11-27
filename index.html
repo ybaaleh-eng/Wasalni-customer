@@ -144,6 +144,38 @@ button:disabled{opacity:.55;cursor:not-allowed}
 footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
 .hidden{display:none!important}
 .error{color:#b42318;font-size:14px}
+.login-box{
+  max-width:450px;
+  margin:20px auto;
+}
+.login-logo{
+  text-align:center;
+  font-size:45px;
+  margin-bottom:10px;
+}
+.login-tabs{
+  display:flex;
+  gap:8px;
+  margin:15px 0;
+}
+.login-tabs button{flex:1}
+.login-info{
+  text-align:center;
+  color:#73817d;
+  font-size:13px;
+  line-height:1.7;
+}
+#authMessage{
+  text-align:center;
+  line-height:1.6;
+  margin-top:12px;
+}
+#recaptcha-container{
+  display:flex;
+  justify-content:center;
+  margin:12px 0;
+  overflow:hidden;
+}
 @media(max-width:420px){
   .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .shop-card{align-items:flex-start}
@@ -168,10 +200,121 @@ footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
   </div>
 </header>
 
-<main>
+<!-- شاشة تسجيل الدخول -->
+
+<section class="section login-box" id="loginSection">
+
+  <div class="login-logo">🚀</div>
+
+  <h2 style="text-align:center">مرحباً بك في وصلني</h2>
+
+  <p class="login-info">
+    سجّل دخولك لتشاهد المحلات والمنتجات وتطلب احتياجاتك
+  </p>
+
+  <div class="login-tabs">
+    <button class="primary" id="emailTab" type="button">
+      📧 الإيميل
+    </button>
+    <button class="secondary" id="phoneTab" type="button">
+      📱 الهاتف
+    </button>
+  </div>
+
+  <!-- تسجيل الدخول بالإيميل -->
+
+  <div id="emailLogin">
+
+    <label>البريد الإلكتروني</label>
+    <input id="loginEmail"
+      type="email"
+      placeholder="example@email.com"
+      autocomplete="email"
+      dir="ltr">
+
+    <label>كلمة المرور</label>
+    <input id="loginPassword"
+      type="password"
+      placeholder="أدخل كلمة المرور"
+      autocomplete="current-password">
+
+    <button class="primary" id="emailSubmit"
+      style="width:100%" type="button">
+      تسجيل الدخول
+    </button>
+
+    <button class="secondary" id="createAccount"
+      style="width:100%;margin-top:9px" type="button">
+      إنشاء حساب جديد
+    </button>
+
+  </div>
+
+  <!-- تسجيل الدخول بالهاتف -->
+
+  <div id="phoneLogin" class="hidden">
+
+    <label>رقم الهاتف مع مفتاح الدولة</label>
+
+    <input id="loginPhone"
+      type="tel"
+      placeholder="+9639XXXXXXXX"
+      autocomplete="tel"
+      dir="ltr">
+
+    <p class="muted">
+      مثال سوريا: +9639XXXXXXXX
+    </p>
+
+    <button class="primary" id="sendCode"
+      style="width:100%" type="button">
+      إرسال رمز التحقق
+    </button>
+
+    <div id="recaptcha-container"></div>
+
+    <div id="codeArea" class="hidden">
+
+      <label>رمز التحقق الذي وصلك برسالة SMS</label>
+
+      <input id="phoneCode"
+        type="text"
+        inputmode="numeric"
+        placeholder="أدخل الرمز"
+        dir="ltr">
+
+      <button class="primary" id="verifyCode"
+        style="width:100%" type="button">
+        تأكيد الرمز وتسجيل الدخول
+      </button>
+
+    </div>
+
+  </div>
+
+  <p id="authMessage" class="error"></p>
+
+</section>
+
+<!-- محتوى التطبيق: لا يظهر إلا بعد تسجيل الدخول -->
+
+<main id="appContent" class="hidden">
 
   <section class="section">
+    <span id="welcomeUser">أهلاً بك في وصلني ❤️</span>
+
+    <button class="danger" id="logoutButton"
+      style="float:left" type="button">
+      تسجيل الخروج
+    </button>
+
+    <div style="clear:both"></div>
+  </section>
+
+  <section class="section">
+
     <h2>📍 اختر منطقتك</h2>
+
     <select id="areaFilter">
       <option value="">كل المناطق</option>
       <option value="الرحيبة">الرحيبة</option>
@@ -180,27 +323,41 @@ footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
       <option value="معضمية القلمون">معضمية القلمون</option>
     </select>
 
-    <input id="shopSearch" type="search" placeholder="🔎 ابحث عن محل">
+    <input id="shopSearch" type="search"
+      placeholder="🔎 ابحث عن محل">
+
     <div id="shopsList">
       <div class="empty">جاري تحميل المحلات...</div>
     </div>
+
   </section>
 
   <section id="productsSection" class="section hidden">
+
     <h2 id="selectedShopTitle">🏪 المنتجات</h2>
-    <button class="secondary" id="backToShops">رجوع للمحلات</button>
+
+    <button class="secondary" id="backToShops" type="button">
+      رجوع للمحلات
+    </button>
+
     <div id="productsList" style="margin-top:12px"></div>
+
   </section>
 
   <section class="section" id="cartSection">
+
     <h2>🛒 سلة المشتريات</h2>
+
     <div id="cartItems">
       <div class="empty">السلة فارغة حالياً</div>
     </div>
 
-    <div class="total">المجموع: <span id="cartTotal">0</span> درهم</div>
+    <div class="total">
+      المجموع: <span id="cartTotal">0</span> درهم
+    </div>
 
     <div id="checkoutForm">
+
       <h2>📝 بيانات التوصيل</h2>
 
       <label for="customerName">الاسم الكامل *</label>
@@ -208,8 +365,10 @@ footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
         placeholder="اكتب اسمك الكامل" autocomplete="name">
 
       <label for="customerPhone">رقم الهاتف السوري *</label>
-      <input id="customerPhone" type="tel" inputmode="numeric"
-        placeholder="مثال: 09XXXXXXXX" autocomplete="tel">
+      <input id="customerPhone" type="tel"
+        inputmode="numeric"
+        placeholder="مثال: 09XXXXXXXX"
+        autocomplete="tel">
 
       <label for="deliveryArea">منطقة التوصيل *</label>
       <select id="deliveryArea">
@@ -241,7 +400,9 @@ footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
       <p class="muted">
         يرجى التأكد من صحة رقم الهاتف والعنوان قبل إرسال الطلب.
       </p>
+
     </div>
+
   </section>
 
 </main>
@@ -253,6 +414,7 @@ footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <script>
+
 const firebaseConfig = {
   apiKey: "AIzaSyB09M1xrKbIn-KdR3ECGeejOs-b_KiUrvM",
   authDomain: "wasalni-app-84bf8.firebaseapp.com",
@@ -273,7 +435,12 @@ let products = [];
 let cart = [];
 let selectedShop = null;
 
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
 const $ = id => document.getElementById(id);
+
+/* أدوات عامة */
 
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -285,7 +452,7 @@ function escapeHTML(value){
   })[char]);
 }
 
-function firstValue(data, names, fallback=""){
+function firstValue(data,names,fallback=""){
   for(const name of names){
     if(data[name] !== undefined &&
        data[name] !== null &&
@@ -306,28 +473,315 @@ function formatPrice(value){
   return Number(value || 0).toLocaleString("en-US");
 }
 
-async function startApp(){
-  try{
-    if(!auth.currentUser){
-      await auth.signInAnonymously();
-    }
-    await loadShops();
-  }catch(error){
-    console.error("Startup error:",error);
-    $("shopsList").innerHTML =
-      '<div class="error">تعذّر الاتصال بالتطبيق. تأكد من الإنترنت وحاول تحديث الصفحة.</div>';
-  }
+/* رسائل الأخطاء */
+
+function authErrorMessage(error){
+
+  const messages = {
+    "auth/email-already-in-use":"هذا البريد مسجل مسبقاً",
+    "auth/invalid-email":"البريد الإلكتروني غير صحيح",
+    "auth/weak-password":"كلمة المرور يجب أن تكون 6 أحرف على الأقل",
+    "auth/user-not-found":"لا يوجد حساب بهذا البريد",
+    "auth/wrong-password":"كلمة المرور غير صحيحة",
+    "auth/invalid-credential":"بيانات تسجيل الدخول غير صحيحة",
+    "auth/too-many-requests":"محاولات كثيرة، حاول لاحقاً",
+    "auth/operation-not-allowed":"طريقة تسجيل الدخول غير مفعّلة في Firebase",
+    "auth/invalid-phone-number":"رقم الهاتف غير صحيح",
+    "auth/quota-exceeded":"تم تجاوز حد إرسال رسائل التحقق",
+    "auth/invalid-verification-code":"رمز التحقق غير صحيح",
+    "auth/code-expired":"انتهت صلاحية رمز التحقق، اطلب رمزاً جديداً",
+    "auth/network-request-failed":"تحقق من اتصال الإنترنت",
+    "auth/captcha-check-failed":"فشل التحقق الأمني، حاول مرة أخرى",
+    "auth/unauthorized-domain":"النطاق غير مسموح به في إعدادات Firebase"
+  };
+
+  return messages[error.code] || "حدث خطأ: " + error.message;
 }
 
+function showAuthMessage(message,error=false){
+  $("authMessage").textContent = message;
+  $("authMessage").style.color =
+    error ? "#b42318" : "#087f6b";
+}
+
+/* التبديل بين الإيميل والهاتف */
+
+$("emailTab").onclick = () => {
+
+  $("emailLogin").classList.remove("hidden");
+  $("phoneLogin").classList.add("hidden");
+
+  $("emailTab").className = "primary";
+  $("phoneTab").className = "secondary";
+
+  showAuthMessage("");
+};
+
+$("phoneTab").onclick = () => {
+
+  $("phoneLogin").classList.remove("hidden");
+  $("emailLogin").classList.add("hidden");
+
+  $("phoneTab").className = "primary";
+  $("emailTab").className = "secondary";
+
+  showAuthMessage("");
+};
+
+/* تسجيل الدخول بالإيميل */
+
+$("emailSubmit").onclick = async () => {
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  if(!email || !password){
+    showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور",true);
+    return;
+  }
+
+  try{
+
+    $("emailSubmit").disabled = true;
+    $("emailSubmit").textContent = "جاري تسجيل الدخول...";
+
+    await auth.signInWithEmailAndPassword(email,password);
+
+    showAuthMessage("تم تسجيل الدخول بنجاح ❤️");
+
+  }catch(error){
+
+    console.error(error);
+    showAuthMessage(authErrorMessage(error),true);
+
+  }finally{
+
+    $("emailSubmit").disabled = false;
+    $("emailSubmit").textContent = "تسجيل الدخول";
+
+  }
+};
+
+/* إنشاء حساب جديد */
+
+$("createAccount").onclick = async () => {
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  if(!email || !password){
+    showAuthMessage("أدخل البريد الإلكتروني وكلمة المرور",true);
+    return;
+  }
+
+  if(password.length < 6){
+    showAuthMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل",true);
+    return;
+  }
+
+  try{
+
+    $("createAccount").disabled = true;
+    $("createAccount").textContent = "جاري إنشاء الحساب...";
+
+    await auth.createUserWithEmailAndPassword(email,password);
+
+    showAuthMessage("تم إنشاء حسابك بنجاح ❤️");
+
+  }catch(error){
+
+    console.error(error);
+    showAuthMessage(authErrorMessage(error),true);
+
+  }finally{
+
+    $("createAccount").disabled = false;
+    $("createAccount").textContent = "إنشاء حساب جديد";
+
+  }
+};
+
+/* تسجيل الدخول برقم الهاتف */
+
+$("sendCode").onclick = async () => {
+
+  const phone = $("loginPhone").value.trim();
+
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+    showAuthMessage("أدخل الرقم مع مفتاح الدولة، مثال +9639XXXXXXXX",true);
+    return;
+  }
+
+  try{
+
+    $("sendCode").disabled = true;
+    $("sendCode").textContent = "جاري إرسال الرمز...";
+
+    if(recaptchaVerifier){
+      try{
+        await recaptchaVerifier.clear();
+      }catch(e){}
+      recaptchaVerifier = null;
+    }
+
+    $("recaptcha-container").innerHTML = "";
+
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+      "recaptcha-container",
+      {size:"normal"}
+    );
+
+    await recaptchaVerifier.render();
+
+    confirmationResult = await auth.signInWithPhoneNumber(
+      phone,
+      recaptchaVerifier
+    );
+
+    $("codeArea").classList.remove("hidden");
+
+    showAuthMessage("تم إرسال رمز التحقق إلى هاتفك ❤️");
+
+  }catch(error){
+
+    console.error(error);
+    showAuthMessage(authErrorMessage(error),true);
+
+    if(recaptchaVerifier){
+      try{
+        await recaptchaVerifier.clear();
+      }catch(e){}
+      recaptchaVerifier = null;
+    }
+
+  }finally{
+
+    $("sendCode").disabled = false;
+    $("sendCode").textContent = "إرسال رمز التحقق";
+
+  }
+};
+
+/* تأكيد رمز الهاتف */
+
+$("verifyCode").onclick = async () => {
+
+  const code = $("phoneCode").value.trim();
+
+  if(!confirmationResult){
+    showAuthMessage("اطلب رمز التحقق أولاً",true);
+    return;
+  }
+
+  if(!code){
+    showAuthMessage("أدخل رمز التحقق",true);
+    return;
+  }
+
+  try{
+
+    $("verifyCode").disabled = true;
+    $("verifyCode").textContent = "جاري التحقق...";
+
+    await confirmationResult.confirm(code);
+
+    showAuthMessage("تم تسجيل الدخول بنجاح ❤️");
+
+  }catch(error){
+
+    console.error(error);
+    showAuthMessage(authErrorMessage(error),true);
+
+  }finally{
+
+    $("verifyCode").disabled = false;
+    $("verifyCode").textContent = "تأكيد الرمز وتسجيل الدخول";
+
+  }
+};
+
+/* حالة تسجيل الدخول */
+
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+.then(() => {
+
+  auth.onAuthStateChanged(async user => {
+
+    if(user){
+
+      $("loginSection").classList.add("hidden");
+      $("appContent").classList.remove("hidden");
+
+      $("welcomeUser").textContent =
+        "أهلاً بك " +
+        (user.email || user.phoneNumber || "في وصلني") +
+        " ❤️";
+
+      showAuthMessage("");
+
+      await loadShops();
+
+    }else{
+
+      $("loginSection").classList.remove("hidden");
+      $("appContent").classList.add("hidden");
+
+      $("productsSection").classList.add("hidden");
+
+      shops = [];
+      products = [];
+      cart = [];
+      selectedShop = null;
+
+      renderCart();
+
+    }
+
+  });
+
+})
+.catch(error => {
+
+  console.error("Persistence error:",error);
+  showAuthMessage("تعذّر تفعيل حفظ تسجيل الدخول",true);
+
+});
+
+/* تسجيل الخروج */
+
+$("logoutButton").onclick = async () => {
+
+  if(!confirm("هل تريد تسجيل الخروج من وصلني؟")) return;
+
+  try{
+
+    await auth.signOut();
+
+    showAuthMessage("تم تسجيل الخروج بنجاح");
+
+  }catch(error){
+
+    console.error(error);
+    alert("تعذّر تسجيل الخروج");
+
+  }
+};
+
+/* تحميل المحلات */
+
 async function loadShops(){
+
   $("shopsList").innerHTML =
     '<div class="empty">جاري تحميل المحلات...</div>';
 
   try{
+
     const snapshot = await db.collection("shops").get();
+
     shops = [];
 
     snapshot.forEach(doc => {
+
       const data = doc.data();
 
       if(data.active === false || data.Active === false) return;
@@ -338,58 +792,85 @@ async function loadShops(){
         area:firstValue(data,["area","Area","المنطقة"],""),
         category:firstValue(data,["category","Category","التصنيف","القسم"],"متجر")
       });
+
     });
 
     renderShops();
+
   }catch(error){
+
     console.error("Load shops error:",error);
+
     $("shopsList").innerHTML =
       '<div class="error">تعذّر تحميل المحلات. يرجى المحاولة مرة أخرى.</div>';
+
   }
+
 }
 
 function renderShops(){
+
   const area = $("areaFilter").value;
   const search = $("shopSearch").value.trim().toLowerCase();
 
   const filtered = shops.filter(shop => {
+
     const matchesArea = !area || shop.area === area;
+
     const matchesSearch = !search ||
       shop.name.toLowerCase().includes(search) ||
       shop.category.toLowerCase().includes(search);
 
     return matchesArea && matchesSearch;
+
   });
 
   if(!filtered.length){
+
     $("shopsList").innerHTML =
       '<div class="empty">ما في محلات مطابقة للبحث حالياً.</div>';
+
     return;
+
   }
 
   $("shopsList").innerHTML = filtered.map(shop => `
+
     <div class="shop-card">
+
       <div>
         <h3>🏪 ${escapeHTML(shop.name)}</h3>
+
         <div class="muted">
           ${escapeHTML(shop.area)} · ${escapeHTML(shop.category)}
         </div>
       </div>
+
       <button class="primary"
         data-open-shop="${escapeHTML(shop.id)}">
         عرض المنتجات
       </button>
+
     </div>
+
   `).join("");
+
 }
 
+/* فتح محل */
+
 async function openShop(shopId){
+
   const shop = shops.find(item => item.id === shopId);
+
   if(!shop) return;
 
   selectedShop = shop;
+
   $("selectedShopTitle").textContent = "🏪 " + shop.name;
+
   $("productsSection").classList.remove("hidden");
+
   $("productsList").innerHTML =
     '<div class="empty">جاري تحميل المنتجات...</div>';
 
@@ -399,6 +880,7 @@ async function openShop(shopId){
   });
 
   try{
+
     const snapshot = await db.collection("shops")
       .doc(shopId)
       .collection("products")
@@ -407,6 +889,7 @@ async function openShop(shopId){
     products = [];
 
     snapshot.forEach(doc => {
+
       const data = doc.data();
 
       if(data.active === false || data.Active === false) return;
@@ -420,53 +903,83 @@ async function openShop(shopId){
         image:firstValue(data,["imageUrl","image","Image","الصورة"],""),
         category:firstValue(data,["category","Category","التصنيف","القسم"],"")
       });
+
     });
 
     renderProducts();
+
   }catch(error){
+
     console.error("Load products error:",error);
+
     $("productsList").innerHTML =
       '<div class="error">تعذّر تحميل المنتجات. حاول مرة أخرى.</div>';
+
   }
+
 }
 
+/* عرض المنتجات */
+
 function renderProducts(){
+
   if(!products.length){
+
     $("productsList").innerHTML =
       '<div class="empty">لا توجد منتجات في هذا المحل حالياً.</div>';
+
     return;
+
   }
 
   $("productsList").innerHTML = `
+
     <div class="product-grid">
+
       ${products.map((product,index) => `
+
         <div class="product-card">
+
           ${product.image
             ? `<img src="${escapeHTML(product.image)}"
                 alt="${escapeHTML(product.name)}"
                 onerror="this.style.display='none'">`
             : `<div style="height:115px;display:grid;place-items:center;background:#f0f3f2;border-radius:9px;font-size:35px">🛍️</div>`
           }
+
           <h3>${escapeHTML(product.name)}</h3>
+
           <div class="product-price">
             ${formatPrice(product.price)} درهم
           </div>
+
           <button class="primary" data-add-product="${index}">
             أضف للسلة +
           </button>
+
         </div>
+
       `).join("")}
+
     </div>
+
   `;
+
 }
 
+/* إضافة منتج للسلة */
+
 function addToCart(index){
+
   const product = products[index];
+
   if(!product) return;
 
   if(!product.price || product.price < 0){
+
     alert("سعر هذا المنتج غير صحيح.");
     return;
+
   }
 
   const existing = cart.find(item =>
@@ -474,8 +987,11 @@ function addToCart(index){
   );
 
   if(existing){
+
     existing.qty++;
+
   }else{
+
     cart.push({
       id:product.id,
       name:product.name,
@@ -484,12 +1000,17 @@ function addToCart(index){
       shopId:product.shopId,
       shopName:product.shopName
     });
+
   }
 
   renderCart();
+
 }
 
+/* تعديل كمية المنتج */
+
 function changeQty(index,change){
+
   if(!cart[index]) return;
 
   cart[index].qty += change;
@@ -499,31 +1020,55 @@ function changeQty(index,change){
   }
 
   renderCart();
+
 }
 
+/* عرض السلة */
+
 function renderCart(){
+
   const container = $("cartItems");
 
   if(!cart.length){
+
     container.innerHTML =
       '<div class="empty">السلة فارغة حالياً</div>';
+
   }else{
+
     container.innerHTML = cart.map((item,index) => `
+
       <div class="cart-item">
-        <div class="cart-name">${escapeHTML(item.name)}</div>
+
+        <div class="cart-name">
+          ${escapeHTML(item.name)}
+        </div>
+
         <div class="muted">
           ${escapeHTML(item.shopName)} · ${formatPrice(item.price)} درهم
         </div>
+
         <div class="cart-controls">
+
           <button class="secondary"
-            data-qty-index="${index}" data-qty-change="-1">−</button>
+            data-qty-index="${index}"
+            data-qty-change="-1">−</button>
+
           <strong>${item.qty}</strong>
+
           <button class="secondary"
-            data-qty-index="${index}" data-qty-change="1">+</button>
-          <button class="danger" data-remove-index="${index}">حذف</button>
+            data-qty-index="${index}"
+            data-qty-change="1">+</button>
+
+          <button class="danger"
+            data-remove-index="${index}">حذف</button>
+
         </div>
+
       </div>
+
     `).join("");
+
   }
 
   const total = cart.reduce(
@@ -531,48 +1076,84 @@ function renderCart(){
   );
 
   $("cartTotal").textContent = formatPrice(total);
+
 }
 
+/* أحداث المحلات */
+
 $("shopsList").addEventListener("click",event => {
+
   const button = event.target.closest("[data-open-shop]");
+
   if(button) openShop(button.dataset.openShop);
+
 });
+
+/* أحداث المنتجات */
 
 $("productsList").addEventListener("click",event => {
+
   const button = event.target.closest("[data-add-product]");
+
   if(button) addToCart(Number(button.dataset.addProduct));
+
 });
 
+/* أحداث السلة */
+
 $("cartItems").addEventListener("click",event => {
+
   const qtyButton = event.target.closest("[data-qty-index]");
   const removeButton = event.target.closest("[data-remove-index]");
 
   if(qtyButton){
+
     changeQty(
       Number(qtyButton.dataset.qtyIndex),
       Number(qtyButton.dataset.qtyChange)
     );
+
   }
 
   if(removeButton){
+
     const index = Number(removeButton.dataset.removeIndex);
+
     cart.splice(index,1);
+
     renderCart();
+
   }
+
 });
+
+/* البحث والمنطقة */
 
 $("areaFilter").addEventListener("change",renderShops);
 $("shopSearch").addEventListener("input",renderShops);
 
+/* الرجوع للمحلات */
+
 $("backToShops").addEventListener("click",() => {
+
   $("productsSection").classList.add("hidden");
+
   $("shopsList").scrollIntoView({
     behavior:"smooth",
     block:"start"
   });
+
 });
 
+/* إرسال الطلب */
+
 async function submitOrder(){
+
+  if(!auth.currentUser){
+    alert("يرجى تسجيل الدخول أولاً");
+    return;
+  }
+
   if(!cart.length){
     alert("السلة فارغة");
     return;
@@ -585,40 +1166,57 @@ async function submitOrder(){
   const notes = $("orderNotes").value.trim();
 
   if(!customerName || !phone || !area || !address){
+
     alert("يرجى تعبئة جميع بيانات التوصيل");
     return;
+
   }
 
   if(!/^09\d{8}$/.test(phone)){
+
     alert("يرجى إدخال رقم هاتف سوري صحيح يبدأ بـ 09 ويتكون من 10 أرقام");
     return;
+
   }
 
   const button = $("submitOrder");
+
   button.disabled = true;
   button.textContent = "جاري إرسال الطلب...";
 
   try{
-    if(!auth.currentUser){
-      await auth.signInAnonymously();
+
+    const user = auth.currentUser;
+
+    if(!user){
+      throw new Error("يجب تسجيل الدخول أولاً");
     }
 
-    const customerUid = auth.currentUser.uid;
+    const customerUid = user.uid;
+
     const groups = {};
 
     cart.forEach(item => {
-      if(!groups[item.shopId]) groups[item.shopId] = [];
+
+      if(!groups[item.shopId]){
+        groups[item.shopId] = [];
+      }
+
       groups[item.shopId].push(item);
+
     });
 
     const batch = db.batch();
 
     for(const shopId of Object.keys(groups)){
+
       const items = groups[shopId].map(item => ({
+
         productId:item.id,
         name:item.name,
         price:item.price,
         qty:item.qty
+
       }));
 
       const total = items.reduce(
@@ -628,25 +1226,35 @@ async function submitOrder(){
       const orderRef = db.collection("orders").doc();
 
       batch.set(orderRef,{
+
         customerUid:customerUid,
+        customerEmail:user.email || "",
+        customerPhoneAuth:user.phoneNumber || "",
         customerName:customerName,
         phone:phone,
         area:area,
         address:address,
         notes:notes,
+
         shopId:shopId,
         shopName:groups[shopId][0].shopName,
+
         items:items,
         total:total,
+
         paymentMethod:"cash",
         status:"new",
+
         createdAt:firebase.firestore.FieldValue.serverTimestamp()
+
       });
+
     }
 
     await batch.commit();
 
     cart = [];
+
     renderCart();
 
     $("customerName").value = "";
@@ -658,52 +1266,76 @@ async function submitOrder(){
     alert("تم إرسال طلبك بنجاح ❤️");
 
   }catch(error){
+
     console.error("Order error:",error);
+
     alert("تعذّر إرسال الطلب. يرجى المحاولة مجدداً.");
+
   }finally{
+
     button.disabled = false;
     button.textContent = "تأكيد وإرسال الطلب";
+
   }
+
 }
 
 $("submitOrder").addEventListener("click",submitOrder);
 
-renderCart();
-startApp();
+/* تثبيت التطبيق */
 
-/* تسجيل التطبيق كتطبيق ويب قابل للتثبيت */
 let deferredInstallPrompt = null;
 
 const installButton = $("installButton");
 const installMessage = $("installMessage");
 
 function isAppInstalled(){
+
   return window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
+
 }
 
 if(isAppInstalled()){
+
   installButton.classList.add("hidden");
-  installMessage.textContent = "تطبيق وصلني مثبت على هاتفك ❤️";
+
+  installMessage.textContent =
+    "تطبيق وصلني مثبت على هاتفك ❤️";
+
 }
 
 window.addEventListener("beforeinstallprompt",event => {
+
   event.preventDefault();
+
   deferredInstallPrompt = event;
+
   installButton.classList.remove("hidden");
-  installMessage.textContent = "التطبيق جاهز للتثبيت على هاتفك";
+
+  installMessage.textContent =
+    "التطبيق جاهز للتثبيت على هاتفك";
+
 });
 
 installButton.addEventListener("click",async () => {
+
   if(isAppInstalled()){
-    installMessage.textContent = "تطبيق وصلني مثبت بالفعل ❤️";
+
+    installMessage.textContent =
+      "تطبيق وصلني مثبت بالفعل ❤️";
+
     return;
+
   }
 
   if(!deferredInstallPrompt){
+
     installMessage.textContent =
       "افتح قائمة Chrome ⋮ وابحث عن خيار تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.";
+
     return;
+
   }
 
   deferredInstallPrompt.prompt();
@@ -711,31 +1343,57 @@ installButton.addEventListener("click",async () => {
   const choice = await deferredInstallPrompt.userChoice;
 
   if(choice.outcome === "accepted"){
-    installMessage.textContent = "تم اختيار تثبيت وصلني ❤️";
+
+    installMessage.textContent =
+      "تم اختيار تثبيت وصلني ❤️";
+
   }else{
-    installMessage.textContent = "يمكنك تثبيت التطبيق في أي وقت.";
+
+    installMessage.textContent =
+      "يمكنك تثبيت التطبيق في أي وقت.";
+
   }
 
   deferredInstallPrompt = null;
+
 });
 
 window.addEventListener("appinstalled",() => {
+
   installButton.classList.add("hidden");
-  installMessage.textContent = "أهلاً بك في تطبيق وصلني ❤️";
+
+  installMessage.textContent =
+    "أهلاً بك في تطبيق وصلني ❤️";
+
 });
 
-/* تشغيل Service Worker */
+/* Service Worker */
+
 if("serviceWorker" in navigator && location.protocol === "https:"){
+
   window.addEventListener("load",() => {
+
     navigator.serviceWorker.register("/service-worker.js")
       .then(registration => {
-        console.log("Wasalni service worker:",registration.scope);
+
+        console.log(
+          "Wasalni service worker:",
+          registration.scope
+        );
+
       })
       .catch(error => {
+
         console.error("Service worker error:",error);
+
       });
+
   });
+
 }
+
+renderCart();
+
 </script>
 
 </body>
