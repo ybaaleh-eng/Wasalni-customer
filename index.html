@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f6b">
+<title>وصلني - تطبيق الزبائن</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Tahoma,sans-serif;background:#f3f6f5;color:#222}
+header{background:#087f6b;color:white;padding:20px 15px;text-align:center}
+header h1{margin:0 0 6px;font-size:27px}
+header p{margin:0;font-size:14px}
+main{max-width:850px;margin:auto;padding:14px}
+.panel{background:white;border-radius:14px;padding:14px;margin-bottom:13px;box-shadow:0 2px 9px #0000000b}
+label{display:block;font-weight:bold;margin-bottom:8px}
+select,input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;font-size:15px;background:white}
+button{border:0;border-radius:9px;padding:11px 15px;font-size:14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.green{background:#087f6b;color:white}
+.light{background:#e5f3ef;color:#087f6b}
+.chips{display:flex;gap:8px;overflow:auto;padding:5px 0 10px}
+.chips button{white-space:nowrap;background:#e8eeec;color:#333}
+.chips button.active{background:#087f6b;color:white}
+.shop{border:1px solid #e8e8e8;padding:13px;border-radius:11px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shop h3{margin:0 0 5px;font-size:16px}
+.shop small{color:#777}
+.shop button{flex-shrink:0}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product{border:1px solid #eee;border-radius:12px;overflow:hidden;background:white}
+.product img{width:100%;height:125px;object-fit:cover;background:#f1f1f1}
+.product .info{padding:10px}
+.product h3{font-size:15px;margin:0 0 8px;min-height:34px}
+.price{font-weight:bold;color:#087f6b;margin-bottom:9px}
+.product button{width:100%}
+.muted{color:#777;font-size:13px}
+.hidden{display:none!important}
+.cart-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:10px 0;gap:8px}
+.cart-row:last-child{border:0}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{padding:5px 10px;background:#e5f3ef;color:#087f6b}
+.total{font-size:19px;font-weight:bold;color:#087f6b;margin-top:12px}
+.status{text-align:center;padding:18px;color:#777}
+footer{text-align:center;color:#888;font-size:12px;padding:20px}
+@media(min-width:600px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🚀 وصلني</h1>
+<p>كل طلباتك لحد باب بيتك</p>
+</header>
+
+<main>
+<section class="panel">
+<label for="areaSelect">📍 اختر منطقتك</label>
+<select id="areaSelect">
+<option value="">جاري تحميل المناطق...</option>
+</select>
+</section>
+
+<section class="panel">
+<label for="shopSearch">🔎 ابحث عن محل</label>
+<input id="shopSearch" placeholder="اكتب اسم المحل...">
+<div id="shopsList" class="status">جاري تحميل المحلات...</div>
+</section>
+
+<section id="shopSection" class="panel hidden">
+<h2 id="shopTitle">المحل</h2>
+<div id="categories" class="chips"></div>
+<input id="productSearch" placeholder="ابحث عن منتج...">
+<div id="productsList" class="products" style="margin-top:12px"></div>
+</section>
+
+<section class="panel">
+<h2>🛒 سلة المشتريات</h2>
+<div id="cartItems"><p class="muted">السلة فارغة حالياً</p></div>
+<div id="cartTotal" class="total"></div>
+<p class="muted">الدفع نقداً عند الاستلام. إرسال الطلبات للمحلات سيتم تفعيله بعد تجهيز نظام الطلبات.</p>
+</section>
+</main>
+
+<footer>وصلني © 2026</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyB09M1xrKbIn-KdR3ECGeejOs-b_KiUrvM",
+  authDomain: "wasalni-app-84bf8.firebaseapp.com",
+  projectId: "wasalni-app-84bf8",
+  storageBucket: "wasalni-app-84bf8.firebasestorage.app",
+  messagingSenderId: "809477616745",
+  appId: "1:809477616745:web:65ce7b258e2c7296f55ef8",
+  measurementId: "G-5V4D991Y0H"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let shops = [];
+let selectedShop = null;
+let products = [];
+let cart = [];
+let selectedCategory = "الكل";
+let stopShopsListener = null;
+let stopProductsListener = null;
+
+const $ = id => document.getElementById(id);
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function money(value){
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toLocaleString("ar") : "0";
+}
+
+function shopName(shop){
+  return shop.name || shop.Name || shop.الاسم || shop.shopName || "محل";
+}
+
+function shopArea(shop){
+  return shop.area || shop.Area || shop.المنطقة || "غير محدد";
+}
+
+function shopCategory(shop){
+  return shop.category || shop.Category || shop.التصنيف || shop.القسم || "متجر";
+}
+
+function startApp(){
+  stopShopsListener = db.collection("shops").onSnapshot(snapshot => {
+    shops = snapshot.docs
+      .map(doc => ({id:doc.id,...doc.data()}))
+      .filter(shop => shop.active !== false && shop.Active !== false);
+
+    renderAreas();
+    renderShops();
+
+    if(selectedShop){
+      const updated = shops.find(s => s.id === selectedShop.id);
+      if(updated) selectedShop = updated;
+      else closeShop();
+    }
+  }, error => {
+    console.error(error);
+    $("shopsList").innerHTML =
+      '<p class="status">تعذّر تحميل المحلات. تأكد من اتصال الإنترنت وصلاحيات قاعدة البيانات.</p>';
+  });
+}
+
+function renderAreas(){
+  const select = $("areaSelect");
+  const current = select.value;
+  const areas = [...new Set(shops.map(shopArea).filter(Boolean))].sort();
+
+  select.innerHTML = '<option value="">كل المناطق</option>' +
+    areas.map(area => `<option value="${safe(area)}">${safe(area)}</option>`).join("");
+
+  if(areas.includes(current)) select.value = current;
+}
+
+function renderShops(){
+  const area = $("areaSelect").value;
+  const query = $("shopSearch").value.trim().toLowerCase();
+
+  const filtered = shops.filter(shop => {
+    const matchesArea = !area || shopArea(shop) === area;
+    const matchesName = shopName(shop).toLowerCase().includes(query);
+    return matchesArea && matchesName;
+  });
+
+  if(!filtered.length){
+    $("shopsList").innerHTML = '<p class="status">ما في محلات مطابقة حالياً.</p>';
+    return;
+  }
+
+  $("shopsList").innerHTML = filtered.map(shop => `
+    <div class="shop">
+      <div>
+        <h3>🏪 ${safe(shopName(shop))}</h3>
+        <small>${safe(shopArea(shop))} · ${safe(shopCategory(shop))}</small>
+      </div>
+      <button class="green" onclick="openShop('${safe(shop.id)}')">عرض المنتجات</button>
+    </div>
+  `).join("");
+}
+
+function openShop(id){
+  const shop = shops.find(s => s.id === id);
+  if(!shop) return;
+
+  selectedShop = shop;
+  selectedCategory = "الكل";
+  $("shopSection").classList.remove("hidden");
+  $("shopTitle").textContent = "🏪 " + shopName(shop);
+  $("productSearch").value = "";
+  $("productsList").innerHTML = '<p class="status">جاري تحميل المنتجات...</p>';
+
+  if(stopProductsListener) stopProductsListener();
+
+  stopProductsListener = db.collection("shops").doc(id)
+    .collection("products").onSnapshot(snapshot => {
+      products = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
+      renderCategories();
+      renderProducts();
+    }, error => {
+      console.error(error);
+      $("productsList").innerHTML =
+        '<p class="status">تعذّر تحميل المنتجات. تحقق من صلاحيات قاعدة البيانات.</p>';
+    });
+
+  $("shopSection").scrollIntoView({behavior:"smooth"});
+}
+
+function closeShop(){
+  if(stopProductsListener) stopProductsListener();
+  stopProductsListener = null;
+  selectedShop = null;
+  products = [];
+  $("shopSection").classList.add("hidden");
+}
+
+function renderCategories(){
+  const categories = ["الكل", ...new Set(
+    products.map(p => p.category || p.Category || p.القسم).filter(Boolean)
+  )];
+
+  $("categories").innerHTML = categories.map(cat => `
+    <button class="${cat === selectedCategory ? "active" : ""}"
+      onclick="chooseCategory('${safe(cat)}')">${safe(cat)}</button>
+  `).join("");
+}
+
+function chooseCategory(category){
+  selectedCategory = category;
+  renderCategories();
+  renderProducts();
+}
+
+function renderProducts(){
+  const query = $("productSearch").value.trim().toLowerCase();
+
+  const filtered = products.filter(p => {
+    const name = String(p.name || p.Name || p.الاسم || "منتج");
+    const category = p.category || p.Category || p.القسم || "";
+    return (!query || name.toLowerCase().includes(query)) &&
+      (selectedCategory === "الكل" || category === selectedCategory);
+  });
+
+  if(!filtered.length){
+    $("productsList").innerHTML = '<p class="status">ما في منتجات بهالقسم حالياً.</p>';
+    return;
+  }
+
+  $("productsList").innerHTML = filtered.map(p => {
+    const name = p.name || p.Name || p.الاسم || "منتج";
+    const price = p.price ?? p.Price ?? 0;
+    const imageUrl = p.imageUrl || p.image || "";
+
+    return `
+      <article class="product">
+        ${imageUrl
+          ? `<img src="${safe(imageUrl)}" alt="${safe(name)}" loading="lazy" onerror="this.style.display='none'">`
+          : `<div style="height:125px;display:grid;place-items:center;background:#f1f5f3;font-size:38px">🛍️</div>`
+        }
+        <div class="info">
+          <h3>${safe(name)}</h3>
+          <div class="price">${money(price)} درهم</div>
+          <button class="green" onclick="addToCart('${safe(p.id)}')">أضف للسلة +</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function addToCart(productId){
+  const product = products.find(p => p.id === productId);
+  if(!product || !selectedShop) return;
+
+  const name = product.name || product.Name || product.الاسم || "منتج";
+  const price = Number(product.price ?? product.Price ?? 0);
+  const key = selectedShop.id + "_" + productId;
+  const existing = cart.find(item => item.key === key);
+
+  if(existing) existing.qty++;
+  else cart.push({
+    key,
+    id:productId,
+    shopId:selectedShop.id,
+    shopName:shopName(selectedShop),
+    name,
+    price,
+    qty:1
+  });
+
+  renderCart();
+}
+
+function changeQty(key, amount){
+  const item = cart.find(p => p.key === key);
+  if(!item) return;
+  item.qty += amount;
+  if(item.qty <= 0) cart = cart.filter(p => p.key !== key);
+  renderCart();
+}
+
+function renderCart(){
+  if(!cart.length){
+    $("cartItems").innerHTML = '<p class="muted">السلة فارغة حالياً</p>';
+    $("cartTotal").textContent = "";
+    return;
+  }
+
+  $("cartItems").innerHTML = cart.map(item => `
+    <div class="cart-row">
+      <div>
+        <strong>${safe(item.name)}</strong>
+        <div class="muted">${safe(item.shopName)} · ${money(item.price)} درهم</div>
+      </div>
+      <div class="qty">
+        <button onclick="changeQty('${safe(item.key)}',-1)">−</button>
+        <strong>${item.qty}</strong>
+        <button onclick="changeQty('${safe(item.key)}',1)">+</button>
+      </div>
+    </div>
+  `).join("");
+
+  const total = cart.reduce((sum,item) => sum + item.price * item.qty,0);
+  $("cartTotal").textContent = "المجموع: " + money(total) + " درهم";
+}
+
+$("areaSelect").addEventListener("change", renderShops);
+$("shopSearch").addEventListener("input", renderShops);
+$("productSearch").addEventListener("input", renderProducts);
+
+startApp();
+renderCart();
+</script>
+</body>
+</html>
