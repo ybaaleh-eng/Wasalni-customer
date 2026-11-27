@@ -1,6 +1,502 @@
 
-async function submitOrder(){
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f6b">
+<title>وصلني</title>
 
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Tahoma,sans-serif;
+  background:#f2f5f4;
+  color:#202b29;
+}
+header{
+  background:#087f6b;
+  color:white;
+  padding:22px 15px;
+  text-align:center;
+}
+header h1{margin:0 0 7px;font-size:27px}
+header p{margin:0;font-size:15px}
+main{max-width:850px;margin:auto;padding:14px}
+.section{
+  background:white;
+  border-radius:14px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 2px 9px #0000000b;
+}
+h2{font-size:19px;margin:0 0 13px}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #d5dfdc;
+  border-radius:9px;
+  font-size:15px;
+  margin:6px 0 10px;
+  background:white;
+}
+textarea{min-height:75px;resize:vertical}
+button{
+  border:0;
+  border-radius:9px;
+  padding:11px 15px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:#087f6b;color:white}
+.secondary{background:#e6f3ef;color:#087f6b}
+.danger{background:#fff0ef;color:#b42318}
+.shop-card{
+  border:1px solid #e3eae7;
+  border-radius:12px;
+  padding:13px;
+  margin:9px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.shop-card h3{margin:0 0 5px;font-size:16px}
+.muted{color:#73817d;font-size:13px}
+.product-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.product-card{
+  border:1px solid #e3eae7;
+  border-radius:12px;
+  padding:12px;
+  min-width:0;
+}
+.product-card img{
+  width:100%;
+  height:115px;
+  object-fit:cover;
+  border-radius:9px;
+  background:#f0f3f2;
+}
+.product-card h3{font-size:16px;margin:9px 0}
+.product-price{font-weight:bold;color:#087f6b;margin:8px 0}
+.product-card button{width:100%}
+.cart-item{
+  border-bottom:1px solid #edf0ef;
+  padding:12px 0;
+}
+.cart-item:last-child{border-bottom:0}
+.cart-name{font-weight:bold;margin-bottom:5px}
+.cart-controls{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:9px;
+}
+.cart-controls button{padding:6px 12px}
+.total{
+  font-size:19px;
+  font-weight:bold;
+  color:#087f6b;
+  padding:13px 0;
+  border-top:1px solid #e5ebe8;
+}
+.payment{
+  background:#eaf6f1;
+  color:#087f6b;
+  padding:12px;
+  border-radius:9px;
+  margin:10px 0;
+}
+.empty{text-align:center;color:#7b8985;padding:20px}
+footer{text-align:center;color:#84918d;padding:20px;font-size:13px}
+.hidden{display:none!important}
+.error{color:#b42318;font-size:14px}
+@media(max-width:420px){
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-card{align-items:flex-start}
+  .shop-card button{white-space:nowrap}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🚀 وصلني</h1>
+  <p>كل طلباتك لحد باب بيتك</p>
+</header>
+
+<main>
+
+  <section class="section">
+    <h2>📍 اختر منطقتك</h2>
+    <select id="areaFilter">
+      <option value="">كل المناطق</option>
+      <option value="الرحيبة">الرحيبة</option>
+      <option value="القطيفة">القطيفة</option>
+      <option value="جيرود">جيرود</option>
+      <option value="معضمية القلمون">معضمية القلمون</option>
+    </select>
+
+    <input id="shopSearch" type="search" placeholder="🔎 ابحث عن محل">
+    <div id="shopsList">
+      <div class="empty">جاري تحميل المحلات...</div>
+    </div>
+  </section>
+
+  <section id="productsSection" class="section hidden">
+    <h2 id="selectedShopTitle">🏪 المنتجات</h2>
+    <button class="secondary" id="backToShops">رجوع للمحلات</button>
+    <div id="productsList" style="margin-top:12px"></div>
+  </section>
+
+  <section class="section" id="cartSection">
+    <h2>🛒 سلة المشتريات</h2>
+    <div id="cartItems">
+      <div class="empty">السلة فارغة حالياً</div>
+    </div>
+
+    <div class="total">المجموع: <span id="cartTotal">0</span> درهم</div>
+
+    <div id="checkoutForm">
+      <h2>📝 بيانات التوصيل</h2>
+
+      <label for="customerName">الاسم الكامل *</label>
+      <input id="customerName" type="text" placeholder="اكتب اسمك الكامل" autocomplete="name">
+
+      <label for="customerPhone">رقم الهاتف السوري *</label>
+      <input id="customerPhone" type="tel" inputmode="numeric"
+        placeholder="مثال: 09XXXXXXXX" autocomplete="tel">
+
+      <label for="deliveryArea">منطقة التوصيل *</label>
+      <select id="deliveryArea">
+        <option value="">اختر منطقتك</option>
+        <option value="الرحيبة">الرحيبة</option>
+        <option value="القطيفة">القطيفة</option>
+        <option value="جيرود">جيرود</option>
+        <option value="معضمية القلمون">معضمية القلمون</option>
+      </select>
+
+      <label for="customerAddress">العنوان بالتفصيل *</label>
+      <input id="customerAddress" type="text"
+        placeholder="اسم الشارع أو الحي وأقرب نقطة دالة"
+        autocomplete="street-address">
+
+      <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
+      <textarea id="orderNotes" placeholder="أي تفاصيل تساعدنا في توصيل طلبك"></textarea>
+
+      <div class="payment">
+        💵 طريقة الدفع: نقداً عند الاستلام
+      </div>
+
+      <button class="primary" id="submitOrder" style="width:100%"
+        type="button">تأكيد وإرسال الطلب</button>
+
+      <p class="muted">يرجى التأكد من صحة رقم الهاتف والعنوان قبل إرسال الطلب.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>وصلني © 2026</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyB09M1xrKbIn-KdR3ECGeejOs-b_KiUrvM",
+  authDomain: "wasalni-app-84bf8.firebaseapp.com",
+  projectId: "wasalni-app-84bf8",
+  storageBucket: "wasalni-app-84bf8.firebasestorage.app",
+  messagingSenderId: "809477616745",
+  appId: "1:809477616745:web:65ce7b258e2c7296f55ef8",
+  measurementId: "G-5V4D991Y0H"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+let shops = [];
+let products = [];
+let cart = [];
+let selectedShop = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function firstValue(data, names, fallback=""){
+  for(const name of names){
+    if(data[name] !== undefined && data[name] !== null && data[name] !== ""){
+      return data[name];
+    }
+  }
+  return fallback;
+}
+
+function numberValue(value){
+  if(typeof value === "number") return value;
+  const parsed = Number(String(value ?? "").replace(/[^\d.-]/g,""));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatPrice(value){
+  return Number(value || 0).toLocaleString("en-US");
+}
+
+async function startApp(){
+  try{
+    if(!auth.currentUser){
+      await auth.signInAnonymously();
+    }
+    await loadShops();
+  }catch(error){
+    console.error("Startup error:",error);
+    $("shopsList").innerHTML =
+      '<div class="error">تعذّر الاتصال بالتطبيق. تأكد من الإنترنت وحاول تحديث الصفحة.</div>';
+  }
+}
+
+async function loadShops(){
+  $("shopsList").innerHTML = '<div class="empty">جاري تحميل المحلات...</div>';
+
+  try{
+    const snapshot = await db.collection("shops").get();
+    shops = [];
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+
+      if(data.active === false || data.Active === false) return;
+
+      shops.push({
+        id:doc.id,
+        name:firstValue(data,["name","Name","الاسم"],"محل"),
+        area:firstValue(data,["area","Area","المنطقة"],""),
+        category:firstValue(data,["category","Category","التصنيف","القسم"],"متجر")
+      });
+    });
+
+    renderShops();
+  }catch(error){
+    console.error("Load shops error:",error);
+    $("shopsList").innerHTML =
+      '<div class="error">تعذّر تحميل المحلات. يرجى المحاولة مرة أخرى.</div>';
+  }
+}
+
+function renderShops(){
+  const area = $("areaFilter").value;
+  const search = $("shopSearch").value.trim().toLowerCase();
+
+  const filtered = shops.filter(shop => {
+    const matchesArea = !area || shop.area === area;
+    const matchesSearch = !search ||
+      shop.name.toLowerCase().includes(search) ||
+      shop.category.toLowerCase().includes(search);
+    return matchesArea && matchesSearch;
+  });
+
+  if(!filtered.length){
+    $("shopsList").innerHTML = '<div class="empty">ما في محلات مطابقة للبحث حالياً.</div>';
+    return;
+  }
+
+  $("shopsList").innerHTML = filtered.map(shop => `
+    <div class="shop-card">
+      <div>
+        <h3>🏪 ${escapeHTML(shop.name)}</h3>
+        <div class="muted">${escapeHTML(shop.area)} · ${escapeHTML(shop.category)}</div>
+      </div>
+      <button class="primary" data-open-shop="${escapeHTML(shop.id)}">عرض المنتجات</button>
+    </div>
+  `).join("");
+}
+
+async function openShop(shopId){
+  const shop = shops.find(item => item.id === shopId);
+  if(!shop) return;
+
+  selectedShop = shop;
+  $("selectedShopTitle").textContent = "🏪 " + shop.name;
+  $("productsSection").classList.remove("hidden");
+  $("productsList").innerHTML = '<div class="empty">جاري تحميل المنتجات...</div>';
+
+  $("productsSection").scrollIntoView({behavior:"smooth",block:"start"});
+
+  try{
+    const snapshot = await db.collection("shops")
+      .doc(shopId)
+      .collection("products")
+      .get();
+
+    products = [];
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+
+      if(data.active === false || data.Active === false) return;
+
+      products.push({
+        id:doc.id,
+        shopId:shop.id,
+        shopName:shop.name,
+        name:firstValue(data,["name","Name","الاسم"],"منتج"),
+        price:numberValue(firstValue(data,["price","Price"],0)),
+        image:firstValue(data,["imageUrl","image","Image","الصورة"],""),
+        category:firstValue(data,["category","Category","التصنيف","القسم"],"")
+      });
+    });
+
+    renderProducts();
+  }catch(error){
+    console.error("Load products error:",error);
+    $("productsList").innerHTML =
+      '<div class="error">تعذّر تحميل المنتجات. حاول مرة أخرى.</div>';
+  }
+}
+
+function renderProducts(){
+  if(!products.length){
+    $("productsList").innerHTML = '<div class="empty">لا توجد منتجات في هذا المحل حالياً.</div>';
+    return;
+  }
+
+  $("productsList").innerHTML = `
+    <div class="product-grid">
+      ${products.map((product,index) => `
+        <div class="product-card">
+          ${product.image
+            ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'">`
+            : `<div style="height:115px;display:grid;place-items:center;background:#f0f3f2;border-radius:9px;font-size:35px">🛍️</div>`
+          }
+          <h3>${escapeHTML(product.name)}</h3>
+          <div class="product-price">${formatPrice(product.price)} درهم</div>
+          <button class="primary" data-add-product="${index}">أضف للسلة +</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function addToCart(index){
+  const product = products[index];
+  if(!product) return;
+
+  if(!product.price || product.price < 0){
+    alert("سعر هذا المنتج غير صحيح.");
+    return;
+  }
+
+  const existing = cart.find(item =>
+    item.id === product.id && item.shopId === product.shopId
+  );
+
+  if(existing){
+    existing.qty++;
+  }else{
+    cart.push({
+      id:product.id,
+      name:product.name,
+      price:product.price,
+      qty:1,
+      shopId:product.shopId,
+      shopName:product.shopName
+    });
+  }
+
+  renderCart();
+}
+
+function changeQty(index,change){
+  if(!cart[index]) return;
+
+  cart[index].qty += change;
+
+  if(cart[index].qty <= 0){
+    cart.splice(index,1);
+  }
+
+  renderCart();
+}
+
+function renderCart(){
+  const container = $("cartItems");
+
+  if(!cart.length){
+    container.innerHTML = '<div class="empty">السلة فارغة حالياً</div>';
+  }else{
+    container.innerHTML = cart.map((item,index) => `
+      <div class="cart-item">
+        <div class="cart-name">${escapeHTML(item.name)}</div>
+        <div class="muted">${escapeHTML(item.shopName)} · ${formatPrice(item.price)} درهم</div>
+        <div class="cart-controls">
+          <button class="secondary" data-qty-index="${index}" data-qty-change="-1">−</button>
+          <strong>${item.qty}</strong>
+          <button class="secondary" data-qty-index="${index}" data-qty-change="1">+</button>
+          <button class="danger" data-remove-index="${index}">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  const total = cart.reduce((sum,item) => sum + item.price * item.qty,0);
+  $("cartTotal").textContent = formatPrice(total);
+}
+
+$("shopsList").addEventListener("click",event => {
+  const button = event.target.closest("[data-open-shop]");
+  if(button) openShop(button.dataset.openShop);
+});
+
+$("productsList").addEventListener("click",event => {
+  const button = event.target.closest("[data-add-product]");
+  if(button) addToCart(Number(button.dataset.addProduct));
+});
+
+$("cartItems").addEventListener("click",event => {
+  const qtyButton = event.target.closest("[data-qty-index]");
+  const removeButton = event.target.closest("[data-remove-index]");
+
+  if(qtyButton){
+    changeQty(Number(qtyButton.dataset.qtyIndex),Number(qtyButton.dataset.qtyChange));
+  }
+
+  if(removeButton){
+    const index = Number(removeButton.dataset.removeIndex);
+    cart.splice(index,1);
+    renderCart();
+  }
+});
+
+$("areaFilter").addEventListener("change",renderShops);
+$("shopSearch").addEventListener("input",renderShops);
+
+$("backToShops").addEventListener("click",() => {
+  $("productsSection").classList.add("hidden");
+  $("shopsList").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+async function submitOrder(){
   if(!cart.length){
     alert("السلة فارغة");
     return;
@@ -18,7 +514,7 @@ async function submitOrder(){
   }
 
   if(!/^09\d{8}$/.test(phone)){
-    alert("يرجى إدخال رقم هاتف سوري صحيح");
+    alert("يرجى إدخال رقم هاتف سوري صحيح يبدأ بـ 09 ويتكون من 10 أرقام");
     return;
   }
 
@@ -26,13 +522,12 @@ async function submitOrder(){
   button.disabled = true;
   button.textContent = "جاري إرسال الطلب...";
 
-  try {
+  try{
     if(!auth.currentUser){
       await auth.signInAnonymously();
     }
 
     const customerUid = auth.currentUser.uid;
-
     const groups = {};
 
     cart.forEach(item => {
@@ -43,34 +538,33 @@ async function submitOrder(){
     const batch = db.batch();
 
     for(const shopId of Object.keys(groups)){
-
       const items = groups[shopId].map(item => ({
-        productId: item.id,
-        name: item.name,
-        price: item.price,
-        qty: item.qty
+        productId:item.id,
+        name:item.name,
+        price:item.price,
+        qty:item.qty
       }));
 
       const total = items.reduce(
-        (sum,item) => sum + item.price * item.qty, 0
+        (sum,item) => sum + item.price * item.qty,0
       );
 
       const orderRef = db.collection("orders").doc();
 
       batch.set(orderRef,{
-        customerUid: customerUid,
-        customerName: customerName,
-        phone: phone,
-        area: area,
-        address: address,
-        notes: notes,
-        shopId: shopId,
-        shopName: groups[shopId][0].shopName,
-        items: items,
-        total: total,
-        paymentMethod: "cash",
-        status: "new",
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        customerUid:customerUid,
+        customerName:customerName,
+        phone:phone,
+        area:area,
+        address:address,
+        notes:notes,
+        shopId:shopId,
+        shopName:groups[shopId][0].shopName,
+        items:items,
+        total:total,
+        paymentMethod:"cash",
+        status:"new",
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
       });
     }
 
@@ -87,11 +581,20 @@ async function submitOrder(){
 
     alert("تم إرسال طلبك بنجاح ❤️");
 
-  } catch(error) {
+  }catch(error){
     console.error("Order error:",error);
     alert("تعذّر إرسال الطلب. يرجى المحاولة مجدداً.");
-  } finally {
+  }finally{
     button.disabled = false;
     button.textContent = "تأكيد وإرسال الطلب";
   }
 }
+
+$("submitOrder").addEventListener("click",submitOrder);
+
+renderCart();
+startApp();
+</script>
+
+</body>
+</html>
